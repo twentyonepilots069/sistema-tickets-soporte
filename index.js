@@ -4,6 +4,7 @@ require('dotenv').config();
 
 const app = express();
 app.use(express.json());
+app.use(express.static('public'));
 
 // 1. Ruta para LEER todos los tickets
 app.get('/api/tickets', async (req, res) => {

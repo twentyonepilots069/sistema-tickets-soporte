@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Tickets de Soporte</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>🛠️ Mesa de Ayuda - Soporte Técnico</h1>
+    <p>Gestión de incidencias conectada a PostgreSQL</p>
+  </header>
+
+  <main class="contenedor">
+    <!-- Columna izquierda: Formulario para crear ticket -->
+    <section class="panel-formulario">
+      <h2>Nuevo Ticket</h2>
+      <form id="form-ticket">
+        <label for="titulo">Título del problema</label>
+        <input type="text" id="titulo" placeholder="Ej. Sin acceso al sistema" required>
+
+        <label for="descripcion">Descripción detallada</label>
+        <textarea id="descripcion" rows="3" placeholder="Explica qué ocurre..." required></textarea>
+
+        <label for="categoria">Categoría</label>
+        <select id="categoria" required>
+          <option value="1">Redes e Internet</option>
+          <option value="2">Hardware y Equipos</option>
+          <option value="3">Software y Sistemas</option>
+          <option value="4">Cuentas y Accesos</option>
+        </select>
+
+        <label for="prioridad">Prioridad</label>
+        <select id="prioridad">
+          <option value="baja">Baja</option>
+          <option value="media" selected>Media</option>
+          <option value="alta">Alta</option>
+        </select>
+
+        <button type="submit" class="btn-primario">Crear Ticket</button>
+      </form>
+    </section>
+
+    <!-- Columna derecha: Lista de tickets -->
+    <section class="panel-lista">
+      <div class="cabecera-lista">
+        <h2>Tickets Registrados</h2>
+        <button id="btn-recargar" class="btn-secundario">↻ Actualizar</button>
+      </div>
+      <div id="lista-tickets" class="grid-tickets">
+        <p>Cargando tickets...</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

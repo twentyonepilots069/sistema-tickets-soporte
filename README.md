@@ -12,7 +12,7 @@ Aplicación web para la gestión de incidencias y solicitudes de soporte técnic
 - [x] Configuración del entorno backend (Node.js + Express) y conexión segura a PostgreSQL
 - [x] API REST completa para gestión de tickets (crear, listar y actualizar estado/técnico)
 - [x] Sistema de comentarios por ticket
-- [ ] Interfaz de usuario (Frontend) para gestión visual
+- [x] Interfaz de usuario (Frontend) para gestión visual
 - [ ] Autenticación y control de acceso por roles
 
 ## Endpoints de la API
