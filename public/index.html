@@ -48,6 +48,15 @@
         <h2>Tickets Registrados</h2>
         <button id="btn-recargar" class="btn-secundario">↻ Actualizar</button>
       </div>
+
+    <!-- Barra de filtros por estado -->
+      <div class="filtros">
+        <button class="btn-secundario" onclick="cambiarFiltro('todos')">Todos</button>
+        <button class="btn-secundario" onclick="cambiarFiltro('abierto')">Abiertos</button>
+        <button class="btn-secundario" onclick="cambiarFiltro('en_proceso')">En Proceso</button>
+        <button class="btn-secundario" onclick="cambiarFiltro('resuelto')">Resueltos</button>
+      </div>
+
       <div id="lista-tickets" class="grid-tickets">
         <p>Cargando tickets...</p>
       </div>

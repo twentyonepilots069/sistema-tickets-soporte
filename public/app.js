@@ -1,6 +1,12 @@
 const listaTickets = document.getElementById('lista-tickets');
 const formTicket = document.getElementById('form-ticket');
 const btnRecargar = document.getElementById('btn-recargar');
+let filtroActual = 'todos'; // <--- NUEVA LÍNEA
+
+function cambiarFiltro(nuevoFiltro) {
+  filtroActual = nuevoFiltro;
+  cargarTickets();
+}
 
 // 1. Cargar y dibujar todos los tickets
 async function cargarTickets() {
@@ -8,12 +14,18 @@ async function cargarTickets() {
     const respuesta = await fetch('/api/tickets');
     const tickets = await respuesta.json();
 
-    if (tickets.length === 0) {
-      listaTickets.innerHTML = '<p>No hay tickets registrados aún.</p>';
+    // --- NUEVO: Filtramos según el botón elegido ---
+    const ticketsFiltrados = filtroActual === 'todos'
+      ? tickets
+      : tickets.filter(ticket => ticket.estado === filtroActual);
+
+    // --- IMPORTANTE: Cambia 'tickets' por 'ticketsFiltrados' aquí abajo ---
+    if (ticketsFiltrados.length === 0) {
+      listaTickets.innerHTML = '<p>No hay tickets con este estado.</p>';
       return;
     }
 
-    listaTickets.innerHTML = tickets.map(ticket => `
+    listaTickets.innerHTML = ticketsFiltrados.map(ticket => `
       <article class="tarjeta-ticket">
         <div class="tarjeta-header">
           <strong>#${ticket.id} - ${ticket.titulo}</strong>
