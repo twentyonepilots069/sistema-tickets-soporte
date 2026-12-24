@@ -7,9 +7,18 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>🛠️ Mesa de Ayuda - Soporte Técnico</h1>
-    <p>Gestión de incidencias conectada a PostgreSQL</p>
+    <header>
+      <h1>🛠️ Mesa de Ayuda - Soporte Técnico</h1>
+      <p>Gestión de incidencias conectada a PostgreSQL</p>
+    
+      <div class="barra-usuario">
+        <label for="usuario-activo">Sesión simulada como:</label>
+        <select id="usuario-activo" onchange="cargarTickets()">
+            <option value="3" data-rol="cliente">Ana Cliente (Cliente)</option>
+            <option value="2" data-rol="tecnico">Carlos Técnico (Técnico)</option>
+            <option value="1" data-rol="admin">Admin Sistema (Administrador)</option>
+        </select>
+      </div>
   </header>
 
   <main class="contenedor">

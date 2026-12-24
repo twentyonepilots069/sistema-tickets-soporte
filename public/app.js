@@ -1,25 +1,39 @@
 const listaTickets = document.getElementById('lista-tickets');
 const formTicket = document.getElementById('form-ticket');
 const btnRecargar = document.getElementById('btn-recargar');
-let filtroActual = 'todos'; // <--- NUEVA LÍNEA
+const selectUsuario = document.getElementById('usuario-activo');
+let filtroActual = 'todos';
 
+// 1. Obtener el ID y el ROL del usuario elegido en el menú superior
+function obtenerUsuarioActual() {
+  const opcionElegida = selectUsuario.options[selectUsuario.selectedIndex];
+  return {
+    id: parseInt(opcionElegida.value),
+    rol: opcionElegida.dataset.rol
+  };
+}
+
+// 2. Cambiar el filtro de estado
 function cambiarFiltro(nuevoFiltro) {
   filtroActual = nuevoFiltro;
   cargarTickets();
 }
 
-// 1. Cargar y dibujar todos los tickets
+// 3. Cargar y dibujar los tickets aplicando filtros y permisos por rol
 async function cargarTickets() {
   try {
     const respuesta = await fetch('/api/tickets');
     const tickets = await respuesta.json();
 
-    // --- NUEVO: Filtramos según el botón elegido ---
+    // Revisamos qué usuario está activo y si tiene permisos de gestión
+    const usuario = obtenerUsuarioActual();
+    const puedeGestionar = usuario.rol === 'tecnico' || usuario.rol === 'admin';
+    const esAdmin = usuario.rol === 'admin';
+
     const ticketsFiltrados = filtroActual === 'todos'
       ? tickets
       : tickets.filter(ticket => ticket.estado === filtroActual);
 
-    // --- IMPORTANTE: Cambia 'tickets' por 'ticketsFiltrados' aquí abajo ---
     if (ticketsFiltrados.length === 0) {
       listaTickets.innerHTML = '<p>No hay tickets con este estado.</p>';
       return;
@@ -36,9 +50,9 @@ async function cargarTickets() {
           Creado por: <b>${ticket.creado_por}</b> | Técnico: <b>${ticket.asignado_a || 'Sin asignar'}</b>
         </div>
         <div class="acciones-ticket">
-          ${ticket.estado === 'abierto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'en_proceso', 2)">Atender (Carlos)</button>` : ''}
-          ${ticket.estado === 'en_proceso' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'resuelto', null)">Marcar Resuelto</button>` : ''}
-          ${ticket.estado === 'resuelto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'cerrado', null)">Cerrar Ticket</button>` : ''}
+          ${puedeGestionar && ticket.estado === 'abierto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'en_proceso', ${usuario.id})">Atender Ticket</button>` : ''}
+          ${puedeGestionar && ticket.estado === 'en_proceso' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'resuelto', null)">Marcar Resuelto</button>` : ''}
+          ${esAdmin && ticket.estado === 'resuelto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'cerrado', null)">Cerrar Ticket</button>` : ''}
           <button class="btn-secundario" onclick="alternarComentarios(${ticket.id})">💬 Comentarios</button>
         </div>
 
@@ -57,7 +71,7 @@ async function cargarTickets() {
   }
 }
 
-// 2. Mostrar u ocultar la caja de comentarios y pedir los mensajes
+// 4. Mostrar u ocultar caja de comentarios
 async function alternarComentarios(ticketId) {
   const caja = document.getElementById(`comentarios-box-${ticketId}`);
   caja.classList.toggle('abierto');
@@ -89,17 +103,18 @@ async function cargarListaComentarios(ticketId) {
   }
 }
 
-// 3. Guardar un comentario nuevo desde el navegador
+// 5. Enviar comentario usando el usuario elegido arriba
 async function enviarComentario(event, ticketId) {
   event.preventDefault();
   const input = document.getElementById(`input-comentario-${ticketId}`);
   const mensaje = input.value;
+  const usuario = obtenerUsuarioActual();
 
   try {
     const respuesta = await fetch(`/api/tickets/${ticketId}/comentarios`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ usuario_id: 2, mensaje })
+      body: JSON.stringify({ usuario_id: usuario.id, mensaje })
     });
 
     if (respuesta.ok) {
@@ -111,15 +126,17 @@ async function enviarComentario(event, ticketId) {
   }
 }
 
-// 4. Crear ticket nuevo
+// 6. Crear ticket nuevo usando el usuario elegido arriba
 formTicket.addEventListener('submit', async (e) => {
   e.preventDefault();
+  const usuario = obtenerUsuarioActual();
+
   const nuevoTicket = {
     titulo: document.getElementById('titulo').value,
     descripcion: document.getElementById('descripcion').value,
     categoria_id: parseInt(document.getElementById('categoria').value),
     prioridad: document.getElementById('prioridad').value,
-    creado_por: 3
+    creado_por: usuario.id
   };
 
   try {
@@ -138,7 +155,7 @@ formTicket.addEventListener('submit', async (e) => {
   }
 });
 
-// 5. Actualizar estado o técnico
+// 7. Actualizar estado o técnico
 async function actualizarTicket(id, nuevoEstado, tecnicoId) {
   try {
     const datos = { estado: nuevoEstado };

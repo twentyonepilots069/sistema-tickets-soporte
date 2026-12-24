@@ -199,3 +199,24 @@ button {
   margin-bottom: 1rem;
   flex-wrap: wrap;
 }
+
+.barra-usuario {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #1e293b;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+}
+
+.barra-usuario label {
+  color: #e2e8f0;
+  margin: 0;
+}
+
+.barra-usuario select {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  background: white;
+}
