@@ -131,7 +131,28 @@ app.get('/api/tickets/:id/comentarios', async (req, res) => {
   }
 });
 
-// 6. Encendido del servidor
+// 6. Ruta para ELIMINAR un ticket
+app.delete('/api/tickets/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const resultado = await pool.query(
+      'DELETE FROM tickets WHERE id = $1 RETURNING *',
+      [id]
+    );
+
+    if (resultado.rows.length === 0) {
+      return res.status(404).json({ error: 'Ticket no encontrado' });
+    }
+
+    res.json({ mensaje: 'Ticket eliminado correctamente', ticket: resultado.rows[0] });
+  } catch (error) {
+    console.error('Error al eliminar ticket:', error);
+    res.status(500).json({ error: 'Error interno al eliminar el ticket' });
+  }
+});
+
+// 7. Encendido del servidor
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);
