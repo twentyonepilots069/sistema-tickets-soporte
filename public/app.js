@@ -49,10 +49,13 @@ async function cargarTickets() {
           Categoría: <b>${ticket.categoria}</b> | Prioridad: <b>${ticket.prioridad.toUpperCase()}</b><br>
           Creado por: <b>${ticket.creado_por}</b> | Técnico: <b>${ticket.asignado_a || 'Sin asignar'}</b>
         </div>
+        
         <div class="acciones-ticket">
           ${puedeGestionar && ticket.estado === 'abierto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'en_proceso', ${usuario.id})">Atender Ticket</button>` : ''}
           ${puedeGestionar && ticket.estado === 'en_proceso' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'resuelto', null)">Marcar Resuelto</button>` : ''}
+          ${puedeGestionar && ticket.estado === 'resuelto' ? `<button class="btn-secundario" onclick="actualizarTicket(${ticket.id}, 'en_proceso', null)">↩ Reabrir</button>` : ''}
           ${esAdmin && ticket.estado === 'resuelto' ? `<button class="btn-accion" onclick="actualizarTicket(${ticket.id}, 'cerrado', null)">Cerrar Ticket</button>` : ''}
+          ${esAdmin ? `<button class="btn-secundario" style="color: #dc2626;" onclick="eliminarTicket(${ticket.id})">🗑️ Eliminar</button>` : ''}
           <button class="btn-secundario" onclick="alternarComentarios(${ticket.id})">💬 Comentarios</button>
         </div>
 
@@ -172,6 +175,24 @@ async function actualizarTicket(id, nuevoEstado, tecnicoId) {
     }
   } catch (error) {
     console.error('Error al actualizar ticket:', error);
+  }
+}
+
+// 8. Eliminar ticket (DELETE)
+async function eliminarTicket(id) {
+  const confirmar = confirm(`¿Estás seguro de eliminar el Ticket #${id}? Esta acción no se puede deshacer.`);
+  if (!confirmar) return;
+
+  try {
+    const respuesta = await fetch(`/api/tickets/${id}`, {
+      method: 'DELETE'
+    });
+
+    if (respuesta.ok) {
+      cargarTickets();
+    }
+  } catch (error) {
+    console.error('Error al eliminar ticket:', error);
   }
 }
 
